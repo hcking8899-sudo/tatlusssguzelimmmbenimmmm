@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BİZİM EVRENİMİZ 🫶</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <style>
+        /* REKLAM ENGELLEYİCİ */
+        #tiiny-host-badge, .tiiny-host-footer, iframe, [class*="tiiny"] { display: none !important; opacity: 0 !important; visibility: hidden !important; }
+
+        :root { --pink: #ff4d6d; --dark: #590d22; }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { margin: 0; font-family: 'Montserrat', sans-serif; background: #fff1f2; color: var(--dark); text-align: center; overflow-x: hidden; }
+
+        /* TEST & YÜZ TARAMA */
+        #quiz-container, #face-id-screen { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 20px; }
+        .quiz-card { background: white; padding: 25px; border-radius: 30px; border: 2px solid var(--pink); box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .option-btn { display: block; width: 100%; padding: 15px; margin: 10px 0; border: 2px solid #eee; border-radius: 15px; background: white; font-weight: 700; cursor: pointer; color: var(--dark); }
+        .option-btn.correct { background: #d1fae5; border-color: #10b981; }
+
+        /* FACE ID ANIMASYON */
+        .scan-circle { width: 150px; height: 150px; border: 5px solid #eee; border-radius: 50%; margin: 20px auto; position: relative; border-top-color: var(--pink); animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ANA İÇERİK */
+        #main-content { display: none; padding: 15px; }
+        .box { background: rgba(255,255,255,0.9); padding: 25px; margin: 15px 0; border-radius: 25px; border: 2px solid var(--pink); }
+        .time-val { font-size: 1.6rem; font-weight: 900; color: var(--pink); }
+        .sub-note { font-weight: 800; font-size: 0.95rem; margin-top: 15px; line-height: 1.5; color: var(--pink); }
+
+        /* KAZI KAZAN */
+        .scratch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 400px; margin: 0 auto; }
+        .scratch-box { position: relative; aspect-ratio: 1; border-radius: 15px; overflow: hidden; background: #ccc; border: 2px solid white; }
+        .scratch-box img { width: 100%; height: 100%; object-fit: cover; }
+        canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none; }
+
+        /* GÖKYÜZÜ */
+        #sky { position: relative; width: 100%; height: 400px; margin-top: 20px; overflow: hidden; background: rgba(255,255,255,0.4); border-radius: 25px; border-top: 2px dashed var(--pink); }
+        .balloon { position: absolute; bottom: -60px; font-size: 45px; cursor: pointer; animation: floatUp var(--spd) linear forwards; }
+        @keyframes floatUp { to { transform: translateY(-650px) translateX(30px); } }
+
+        /* MESAJ POPUP */
+        #pop-msg { 
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            background: white; padding: 30px; border-radius: 30px; border: 4px solid var(--pink); 
+            z-index: 20000; display: none; width: 90%; max-width: 360px; font-weight: 800; font-size: 1.15rem;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        <h1 style="font-family:'Dancing Script'; color: var(--pink);">Ruh Eşi Testi ✨</h1>
+        <div class="quiz-card">
+            <h3 id="q-text">Yükleniyor...</h3>
+            <div id="opt-container"></div>
+        </div>
+    </div>
+
+    <div id="face-id-screen" style="display: none;">
+        <h2 style="color: var(--pink);">Güzelliğin Taranıyor...</h2>
+        <div class="scan-circle"></div>
+        <p style="font-weight: 800;">Face ID Analizi Yapılıyor</p>
+    </div>
+
+    <div id="main-content">
+        <h1 style="font-family:'Dancing Script'; font-size: 2.5rem; color: var(--pink);">Dünyalarrr Güzelime🫶</h1>
+        
+        <div class="box">
+            <p style="font-weight: 900; margin-bottom: 12px;">Seni tanıdığımdan beri;</p>
+            <div style="display: flex; justify-content: space-around;">
+                <div><span class="time-val" id="d">-</span><br><small>GÜN</small></div>
+                <div><span class="time-val" id="h">-</span><br><small>SAAT</small></div>
+                <div><span class="time-val" id="m">-</span><br><small>DAK.</small></div>
+                <div><span class="time-val" id="s">-</span><br><small>SAN.</small></div>
+            </div>
+            <p class="sub-note">İyi ki tanışmışız iyi ki seni sevmişim dünyalarrrr güzelimmm benimmm</p>
+        </div>
+
+        <h3 style="color: var(--pink); font-weight: 900;">Anılarımızı Kazı ✨</h3>
+        <div class="scratch-grid" id="scratch-grid"></div>
+
+        <div class="box">
+            <div id="comp-text" style="font-weight: 800; min-height: 50px; display: flex; align-items: center; justify-content: center;">Sana bir mesajım var... ✨</div>
+            <button onclick="showComp()" style="background:var(--pink); color:white; border:none; padding:18px; border-radius:20px; font-weight:900; width: 100%; margin-top:10px;">İLTİFAT PATLAT! ❤️</button>
+        </div>
+
+        <h3 style="color: var(--pink); font-weight: 900;">Dilek Gökyüzü (Kalan: <span id="rights">8</span>)</h3>
+        <div id="sky"></div>
+    </div>
+
+    <div id="pop-msg"></div>
+
+    <script>
+        // TEST SORULARI
+        const questions = [
+            { q: "Sence dünya üzerindeki oksijen miktarını asıl belirleyen nedir?", a: ["Ormanlar", "Planktonlar", "Senin nefes alışın", "Atmosferik basınç"], c: 2 },
+            { q: "Güzelliğin matematiksel bir işleme dökülse sonuç ne olurdu?", a: ["Sonsuz", "Tanımsız", "Hata (Sistem kaldırmaz)", "Sadece 'Sen'"], c: 2 },
+            { q: "En çok hangi özelliğin beni benden alıyor?", a: ["Bakışların", "Sesin", "Kalbinin saflığı", "Sadece 'sen' olman"], c: 3 },
+            { q: "Karanlık bir labirentte olsak yolu nasıl bulurduk?", a: ["Yıldızlarla", "Hislerle", "Sesinin yankısıyla", "El ele tutuşarak"], c: 2 },
+            { q: "Seni tek bir kelimeyle anlatsam?", a: ["Zarafet", "Işık", "Yuva", "Dünyaalarrr Güzelim"], c: 3 },
+            { q: "En özel dosyam hangisi?", a: ["Fotoların", "Mesajların", "Doğal halin", "Hepsi"], c: 2 }
+        ];
+
+        let curQ = 0;
+        function loadQ() {
+            const q = questions[curQ];
+            document.getElementById('q-text').innerText = q.q;
+            const cont = document.getElementById('opt-container');
+            cont.innerHTML = "";
+            q.a.forEach((opt, i) => {
+                const b = document.createElement('button');
+                b.className = 'option-btn'; b.innerText = opt;
+                b.onclick = () => {
+                    if(i === q.c) {
+                        b.classList.add('correct');
+                        setTimeout(() => { 
+                            curQ++; 
+                            curQ < questions.length ? loadQ() : startFaceID(); 
+                        }, 500);
+                    } else { alert("Yanlış cevap güzelim, bir daha dene!"); }
+                };
+                cont.appendChild(b);
+            });
+        }
+
+        function startFaceID() {
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('face-id-screen').style.display = 'flex';
+            setTimeout(() => {
+                document.getElementById('face-id-screen').innerHTML = "<h2 style='color:var(--pink)'>Erişim Onaylandı ✅</h2><p style='font-weight:800'>Dünyanın En Güzeli Tespit Edildi.</p>";
+                setTimeout(showMain, 2000);
+            }, 3000);
+        }
+
+        function showMain() {
+            document.getElementById('face-id-screen').style.display = 'none';
+            document.getElementById('main-content').style.display = 'block';
+            initScratch(); startBalloons();
+        }
+
+        // SAYAÇ
+        setInterval(() => {
+            const diff = new Date() - new Date('2024-09-16T00:00:00');
+            document.getElementById('d').innerText = Math.floor(diff/864e5);
+            document.getElementById('h').innerText = Math.floor((diff/36e5)%24);
+            document.getElementById('m').innerText = Math.floor((diff/6e4)%60);
+            document.getElementById('s').innerText = Math.floor((diff/1e3)%60);
+        }, 1000);
+
+        // KAZI KAZAN
+        function initScratch() {
+            const imgs = ['o1.jpg', 'o2.jpg', 'o3.jpg', 'ben1.jpg', 'ben2.jpg', 'ben3.jpg'];
+            const grid = document.getElementById('scratch-grid');
+            imgs.forEach(src => {
+                const box = document.createElement('div'); box.className = 'scratch-box';
+                const img = document.createElement('img'); img.src = src;
+                const cvs = document.createElement('canvas');
+                box.append(img, cvs); grid.append(box);
+                const ctx = cvs.getContext('2d');
+                setTimeout(() => {
+                    cvs.width = box.clientWidth; cvs.height = box.clientHeight;
+                    ctx.fillStyle = '#b0b0b0'; ctx.fillRect(0,0,cvs.width,cvs.height);
+                }, 300);
+                const draw = (e) => {
+                    const r = cvs.getBoundingClientRect();
+                    const x = (e.clientX || e.touches[0].clientX) - r.left;
+                    const y = (e.clientY || e.touches[0].clientY) - r.top;
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.beginPath(); ctx.arc(x,y,25,0,Math.PI*2); ctx.fill();
+                };
+                cvs.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); }, {passive:false});
+            });
+        }
+
+        // İLTİFATLAR
+        const myComps = ["seni çooookk seviyorummm", "Ponçiğimmmm", "Tatluşummm", "Dünyaalarrrr güzelimmm", "Hayatımınn anlamııı", "Mucizemmm", "Canımın içiiiii"];
+        function showComp() {
+            const txt = myComps[Math.floor(Math.random()*myComps.length)];
+            const el = document.getElementById('comp-text');
+            el.innerHTML = ""; let i = 0;
+            function type() { if(i < txt.length) { el.innerHTML += txt.charAt(i++); setTimeout(type, 50); } }
+            type();
+        }
+
+        // BALON NOTLARI (KESİNLİKLE KESİLMEYECEK)
+        const myNotes = [
+            "Gülüşün için patladı! ✨",
+            "Güzelliğin dünyadan değil 😍",
+            "Hep mutlu ol 🫠",
+            "İyi ki varsın ❤️",
+            "Mucizem 💖",
+            "En güzel manzaram 🥰",
+            "Hep beraber olalımmm 🫶",
+            "Seni sevmek en güzeli ❤️‍🔥"
+        ];
+
+        let pops = 0;
+        function startBalloons() { setInterval(() => { if(pops < 8) createBalloon(); }, 2000); }
+        function createBalloon() {
+            const b = document.createElement('div'); b.className = 'balloon';
+            b.innerText = "🎈"; b.style.left = Math.random() * 80 + 5 + "%";
+            b.style.setProperty('--spd', 6 + Math.random() * 4 + "s");
+            b.onclick = () => {
+                if(pops >= 8) return;
+                const p = document.getElementById('pop-msg');
+                p.style.display = 'block'; p.innerHTML = "";
+                let i = 0; const txt = myNotes[pops];
+                function type() {
+                    if(i < txt.length) { 
+                        p.innerHTML += txt.charAt(i++); 
+                        setTimeout(type, 70); 
+                    } else { 
+                        // YAZI BİTTİKTEN SONRA 6 SANİYE BEKLE
+                        setTimeout(() => { p.style.display = 'none'; }, 6000); 
+                    }
+                }
+                type();
+                pops++; b.remove();
+                document.getElementById('rights').innerText = 8 - pops;
+            };
+            document.getElementById('sky').append(b);
+        }
+        loadQ();
+    </script>
+</body>
+</html>
